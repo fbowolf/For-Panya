@@ -1,4 +1,4 @@
-const N8N_WEBHOOK_URL = 'https://bulletwolf.app.n8n.cloud/webhook-test/ForPanya';
+const N8N_WEBHOOK_URL = 'https://bulletwolf.app.n8n.cloud/webhook/ForPanya';
 
 let isSending = false;
 
@@ -39,11 +39,9 @@ async function sendReply() {
     if (input) input.value = '';
   } catch (err) {
     if (saved) {
-      saved.innerText = `ส่งไม่สำเร็จ (${err.message}) ตรวจ Test URL / Active / CORS ของ n8n อีกทีนะ`;
+      saved.innerText = `ส่งไม่สำเร็จ (${err.message}) ตรวจ Active / CORS ของ n8n อีกทีนะ`;
     }
     console.error('sendReply error:', err);
   } finally {
     isSending = false;
-    if (button) button.disabled = false;
-  }
-}
+    if (button) button.disabled =
