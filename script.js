@@ -1,4 +1,4 @@
-const N8N_WEBHOOK_URL = 'https://YOUR-N8N-DOMAIN/webhook/love-confession';
+const N8N_WEBHOOK_URL = 'https://bulletwolf.app.n8n.cloud/webhook/9acc7fc4-f6da-4908-a2d2-4e3fa1d994ed';
 
 async function sendReply() {
   const input = document.getElementById('replyInput');
