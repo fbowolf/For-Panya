@@ -4,22 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>มีอะไรจะบอก... 💌</title>
-  <!-- ฟอนต์ภาษาไทยน่ารักๆ จาก Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
-  <!-- เชื่อมไฟล์ CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- หัวใจลอยพื้นหลัง -->
   <div class="bg-hearts" id="bgHearts"></div>
 
-  <!-- กล่องการ์ดหลัก -->
   <div class="container">
 
-    <!-- หน้าที่ 1: ซองจดหมายก่อนเปิด -->
     <div class="card active" id="step1">
       <div class="envelope-icon">💌</div>
       <h1>มีข้อความพิเศษส่งถึงปั้นหยา</h1>
@@ -27,13 +22,12 @@
       <button class="btn btn-primary" onclick="nextStep(2)">เปิดจดหมาย</button>
     </div>
 
-    <!-- หน้าที่ 2: เนื้อหาสารภาพรัก -->
     <div class="card" id="step2">
       <div class="badge">ถึงคนน่ารักของเค้า</div>
       <div class="letter-box">
         <p>
           ตั้งแต่รู้จักเธอ วันที่25ตุลาคม ถึงวันนี้กว่าเราจะได้คุยกันทำความรู้จักกัน<br>
-          ไม่ว่าจะตอนได้คุยกัน หรือตอนโทรแค่เห็นรอยยิ้มของเธอรู้จากคนรอบตัวมาว่าเธอมีอดีตเจอแต่คนไม่ดีอยากให้ลองเชื่อใจเค้าดูไไม่ลองรีบเชื่อก็ได้<br>
+          ไม่ว่าจะตอนได้คุยกัน หรือตอนโทรแค่เห็นรอยยิ้มของเธอ<br>
           มันทำให้ใจฟูมากเลย
         </p>
         <p class="highlight-text">
@@ -49,25 +43,22 @@
       </div>
     </div>
 
-    <!-- หน้าที่ 3: เมื่อกดตกลง -->
     <div class="card" id="step3">
       <div class="celebrate-icon">🥰🎉</div>
       <h1>เย้! ดีใจที่สุดเลย!</h1>
       <p class="subtitle">ขอบคุณที่ให้โอกาสฉันได้ดูแลเธอนะ<br>สัญญาว่าจะทำให้เธอมีความสุขในทุกๆ วันเลย</p>
-      
+
       <div class="reply-box">
         <input type="text" id="replyInput" placeholder="พิมพ์ข้อความตอบกลับสั้นๆ ตรงนี้...">
-        <button class="btn btn-primary btn-sm" onclick="sendReply()">ส่งข้อความ</button>
+        <button class="btn btn-primary btn-sm" id="sendReplyBtn" type="button" onclick="sendReply()">ส่งข้อความ</button>
       </div>
       <p class="reply-saved" id="replySaved"></p>
     </div>
 
   </div>
 
-  <!-- พลุหัวใจ -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- JavaScript สำหรับลูกเล่นปุ่มหนีและเอฟเฟกต์ -->
   <script>
     let noCount = 0;
     const noMessages = [
@@ -79,7 +70,6 @@
       "ยอมแพ้แล้วกดตกลงเถอะ 💖"
     ];
 
-    // สร้างหัวใจลอยพื้นหลัง
     function createBgHearts() {
       const container = document.getElementById('bgHearts');
       const emojis = ['❤️', '💖', '💕', '🌸', '✨'];
@@ -96,20 +86,18 @@
     }
     createBgHearts();
 
-    // เปลี่ยนหน้า
     function nextStep(step) {
       document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
       document.getElementById('step' + step).classList.add('active');
     }
 
-    // ปุ่ม "ขอดูก่อน" วิ่งหนี + ปุ่ม "ตกลง" ขยายใหญ่ขึ้น
     function moveNoBtn() {
       const noBtn = document.getElementById('noBtn');
       const yesBtn = document.getElementById('yesBtn');
-      
+
       const maxX = window.innerWidth - noBtn.offsetWidth - 40;
       const maxY = window.innerHeight - noBtn.offsetHeight - 40;
-      
+
       const randomX = Math.max(20, Math.floor(Math.random() * maxX));
       const randomY = Math.max(20, Math.floor(Math.random() * maxY));
 
@@ -123,29 +111,16 @@
       }
       noCount++;
 
-      // ขยายปุ่มตกลง
       const currentScale = 1 + Math.min(noCount * 0.12, 0.8);
       yesBtn.style.transform = `scale(${currentScale})`;
     }
 
-    // กดตกลง
     function acceptLove() {
       document.getElementById('noBtn').style.display = 'none';
       nextStep(3);
       launchConfetti();
     }
 
-    // ส่งข้อความตอบกลับ
-    function sendReply() {
-      const input = document.getElementById('replyInput');
-      const saved = document.getElementById('replySaved');
-      if (input.value.trim() !== "") {
-        saved.innerText = `บันทึกข้อความไว้แล้ว: "${input.value}" 💌`;
-        input.value = "";
-      }
-    }
-
-    // เอฟเฟกต์พลุหัวใจ
     function launchConfetti() {
       const canvas = document.getElementById('confettiCanvas');
       const ctx = canvas.getContext('2d');
@@ -190,7 +165,7 @@
       }
       draw();
     }
-  </script
+  </script>
   <script src="script.js"></script>
 </body>
 </html>
