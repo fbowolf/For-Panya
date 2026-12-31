@@ -1,4 +1,4 @@
-const N8N_WEBHOOK_URL = 'https://bulletwolf.app.n8n.cloud/webhook/9acc7fc4-f6da-4908-a2d2-4e3fa1d994ed';
+const N8N_WEBHOOK_URL = 'https://bulletwolf.app.n8n.cloud/webhook-test/ForPanya';
 
 async function sendReply() {
   const input = document.getElementById('replyInput');
