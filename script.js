@@ -1,16 +1,23 @@
 const N8N_WEBHOOK_URL = 'https://bulletwolf.app.n8n.cloud/webhook-test/ForPanya';
 
+let isSending = false;
+
 async function sendReply() {
+  if (isSending) return;
+
   const input = document.getElementById('replyInput');
   const saved = document.getElementById('replySaved');
-  const message = input.value.trim();
+  const button = document.querySelector('button[onclick*="sendReply"], #sendReplyBtn');
+  const message = input ? input.value.trim() : '';
 
   if (!message) {
-    saved.innerText = 'ลองพิมพ์ข้อความสั้นๆ ก่อนนะ 💌';
+    if (saved) saved.innerText = 'ลองพิมพ์ข้อความสั้นๆ ก่อนนะ 💌';
     return;
   }
 
-  saved.innerText = 'กำลังส่งคำตอบ...';
+  isSending = true;
+  if (button) button.disabled = true;
+  if (saved) saved.innerText = 'กำลังส่งคำตอบ...';
 
   try {
     const res = await fetch(N8N_WEBHOOK_URL, {
@@ -23,12 +30,20 @@ async function sendReply() {
       })
     });
 
-    if (!res.ok) throw new Error('Webhook failed');
+    const responseText = await res.text();
+    if (!res.ok) {
+      throw new Error(`Webhook failed (${res.status}): ${responseText}`);
+    }
 
-    saved.innerText = `ส่งคำตอบเรียบร้อยแล้ว: "${message}" 💖`;
-    input.value = '';
+    if (saved) saved.innerText = `ส่งคำตอบเรียบร้อยแล้ว: "${message}" 💖`;
+    if (input) input.value = '';
   } catch (err) {
-    saved.innerText = 'ส่งไม่สำเร็จ ตรวจ URL หรือ CORS ของ n8n อีกทีนะ';
-    console.error(err);
+    if (saved) {
+      saved.innerText = `ส่งไม่สำเร็จ (${err.message}) ตรวจ Test URL / Active / CORS ของ n8n อีกทีนะ`;
+    }
+    console.error('sendReply error:', err);
+  } finally {
+    isSending = false;
+    if (button) button.disabled = false;
   }
 }
