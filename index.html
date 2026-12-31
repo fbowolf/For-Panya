@@ -19,7 +19,7 @@
       <div class="envelope-icon">💌</div>
       <h1>มีข้อความพิเศษส่งถึงปั้นหยา</h1>
       <p class="subtitle">กดปุ่มด้านล่างเพื่อเปิดอ่านดูสิ</p>
-      <button class="btn btn-primary" onclick="nextStep(2)">เปิดจดหมาย</button>
+      <button class="btn btn-primary" type="button" onclick="nextStep(2)">เปิดจดหมาย</button>
     </div>
 
     <div class="card" id="step2">
@@ -38,8 +38,8 @@
       <h2 class="question">เป็นแฟนกันได้ไหม?</h2>
 
       <div class="btn-group" id="btnGroup">
-        <button class="btn btn-yes" id="yesBtn" onclick="acceptLove()">ตกลง 💖</button>
-        <button class="btn btn-no" id="noBtn" onmouseover="moveNoBtn()" ontouchstart="moveNoBtn()" onclick="moveNoBtn()">ขอดูก่อน...</button>
+        <button class="btn btn-yes" id="yesBtn" type="button" onclick="acceptLove()">ตกลง 💖</button>
+        <button class="btn btn-no" id="noBtn" type="button" onmouseover="moveNoBtn()" ontouchstart="moveNoBtn()" onclick="moveNoBtn()">ขอดูก่อน...</button>
       </div>
     </div>
 
@@ -60,7 +60,12 @@
   <canvas id="confettiCanvas"></canvas>
 
   <script>
+    const N8N_WEBHOOK_URL = 'https://bulletwolf.app.n8n.cloud/webhook/ForPanya';
+
     let noCount = 0;
+    let isSending = false;
+    let confettiStarted = false;
+
     const noMessages = [
       "แน่ใจหรอ? 🥺",
       "ลองคิดดูอีกทีนะ",
@@ -72,6 +77,7 @@
 
     function createBgHearts() {
       const container = document.getElementById('bgHearts');
+      if (!container) return;
       const emojis = ['❤️', '💖', '💕', '🌸', '✨'];
       for (let i = 0; i < 18; i++) {
         const heart = document.createElement('span');
@@ -88,12 +94,14 @@
 
     function nextStep(step) {
       document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
-      document.getElementById('step' + step).classList.add('active');
+      const target = document.getElementById('step' + step);
+      if (target) target.classList.add('active');
     }
 
     function moveNoBtn() {
       const noBtn = document.getElementById('noBtn');
       const yesBtn = document.getElementById('yesBtn');
+      if (!noBtn || !yesBtn) return;
 
       const maxX = window.innerWidth - noBtn.offsetWidth - 40;
       const maxY = window.innerHeight - noBtn.offsetHeight - 40;
@@ -116,13 +124,76 @@
     }
 
     function acceptLove() {
-      document.getElementById('noBtn').style.display = 'none';
+      const noBtn = document.getElementById('noBtn');
+      if (noBtn) noBtn.style.display = 'none';
       nextStep(3);
       launchConfetti();
     }
 
+    async function sendReply() {
+      if (isSending) return;
+
+      const input = document.getElementById('replyInput');
+      const saved = document.getElementById('replySaved');
+      const button = document.getElementById('sendReplyBtn');
+      const message = input ? input.value.trim() : '';
+
+      if (!message) {
+        if (saved) saved.innerText = 'ลองพิมพ์ข้อความสั้นๆ ก่อนนะ 💌';
+        return;
+      }
+
+      isSending = true;
+      if (button) button.disabled = true;
+      if (saved) saved.innerText = 'กำลังส่งคำตอบ...';
+
+      const payload = JSON.stringify({
+        accepted: true,
+        message,
+        sentAt: new Date().toISOString()
+      });
+
+      try {
+        const res = await fetch(N8N_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: payload
+        });
+
+        const responseText = await res.text();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${responseText}`);
+        }
+
+        if (saved) saved.innerText = `ส่งคำตอบเรียบร้อยแล้ว: "${message}" 💖`;
+        if (input) input.value = '';
+      } catch (err) {
+        // สำรองกรณี n8n ยังไม่เปิด CORS ให้ fbowolf.github.io
+        try {
+          await fetch(N8N_WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: payload
+          });
+          if (saved) saved.innerText = `ส่งคำตอบแล้ว (เช็กใน n8n): "${message}" 💌`;
+          if (input) input.value = '';
+        } catch (err2) {
+          if (saved) saved.innerText = 'ส่งไม่สำเร็จ ลองเช็ก Active ของ n8n อีกทีนะ';
+          console.error('sendReply error:', err2);
+        }
+      } finally {
+        isSending = false;
+        if (button) button.disabled = false;
+      }
+    }
+
     function launchConfetti() {
+      if (confettiStarted) return;
+      confettiStarted = true;
+
       const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -166,6 +237,5 @@
       draw();
     }
   </script>
-  <script src="script.js"></script>
 </body>
 </html>
